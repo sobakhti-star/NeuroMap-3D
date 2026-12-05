@@ -78,7 +78,8 @@ function bgFor(fam){
 }
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const getRoute=()=>ROUTES3D[currentTract];
+const getRoute=()=>originSign===1?ROUTES3D[currentTract]:ROUTES3D[currentTract].map(p=>[p[0],p[1],p[2],flipWords(p[3]),flipWords(p[4])]);
+function flipWords(s){return String(s).replace(/راست|چپ|\bRight\b|\bLeft\b|\bright\b|\bleft\b/g,m=>({'راست':'چپ','چپ':'راست','Right':'Left','Left':'Right','right':'left','left':'right'}[m]))}
 function nearLevel(z){return Object.values(levelMap).reduce((a,b)=>Math.abs(a.z-z)<=Math.abs(b.z-z)?a:b)}
 function syncStage(){currentLevel=nearLevel(getRoute()[journeyIndex][0]).id}
 function setJourneyView(a){angle3=a;renderLongitudinal(TRACTS.find(t=>t.id===currentTract))}
@@ -106,7 +107,7 @@ let active=stepMode?rt[journeyIndex]:null;if(active){let [x,y]=pos3(active),tx=M
 if(animDot){let p=pos3(animDot);s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="#fff" stroke="'+t.color+'" stroke-width="3"/>'}
 let o=project(-2.20,0,0);for(let [x,y,col,n] of [[1,0,'#f08d89','R'],[-1,0,'#f08d89','L'],[0,1,'#82e5d7','A'],[0,-1,'#82e5d7','P']]){let a=project(-2.2,x,y);s+=poly([o,a],col,1.8,.9)+'<text x="'+a[0]+'" y="'+(a[1]+(y===1?10:y===-1?-5:3))+'" fill="'+col+'" font-size="12" font-weight="bold" text-anchor="middle">'+n+'</text>'}
 s+='<text x="488" y="637" text-anchor="end" fill="#9eb1c8" font-size="10">schematic geometry · not to scale</text>';
-$('longSvg').innerHTML=s;$('routeNote').textContent='محور افقی با چرخش تغییر می‌کند؛ در نمای روبرو چپ/راست و در نمای جانبی قدام/خلف را جداگانه ببین. نقطه سفید یعنی تقاطع؛ خط‌چین‌ها شاخه‌های نمونه‌اند.';
+$('longSvg').innerHTML=s;$('routeNote').textContent='محور افقی با چرخش تغییر می‌کند؛ در نمای روبرو چپ/راست و در نمای جانبی قدام/خلف را جداگانه ببین. نقطه سفید دارای ✕ یعنی تقاطع؛ نقطه سفید متحرک جهت پیام را نشان می‌دهد. خط‌چین‌ها شاخه‌های نمونه‌اند.';
 }
 function sectionIntersections(rt,z){let a=[];for(let i=0;i<rt.length;i++){let p=rt[i];if(Math.abs(p[0]-z)<.0001)a.push({x:p[1],y:p[2],label:p[3]});if(i===0)continue;let q=rt[i-1];if((p[0]-z)*(q[0]-z)<0){let t=(z-q[0])/(p[0]-q[0]);a.push({x:q[1]+(p[1]-q[1])*t,y:q[2]+(p[2]-q[2])*t,label:p[3]})}}return a}
 function positionText(x,y,lv){let s=Math.abs(x)<.08?'خط وسط':((x*originSign>0?'راست':'چپ')+'، '+(Math.abs(x)/lv.rx>.56?'لترال':Math.abs(x)/lv.rx>.27?'بینابینی':'مدیال'));return s+' · '+(Math.abs(y)/lv.ry<.22?'مرکزی':y>0?'قدامی / ونترال':'خلفی / دورسال')}
